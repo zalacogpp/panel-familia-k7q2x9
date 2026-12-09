@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf4f1">
+<title>Panel familia</title>
+<style>
+:root{--text:#43342b;--mute:#8d7b6e;--card:#fff;--line:#efe6dc;--btn:#8a6a56;--ok:#3f9a5b;--warn:#e0902a;--bad:#c0392b;--sh:0 1px 2px rgba(90,64,44,.05),0 8px 24px rgba(90,64,44,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;color:var(--text);min-height:100dvh;
+background:radial-gradient(circle at 0 0,#ffd3df 0,transparent 46%),radial-gradient(circle at 100% 12%,#d3ccff 0,transparent 46%),radial-gradient(circle at 0 100%,#c4ecff 0,transparent 52%),radial-gradient(circle at 100% 100%,#ffe6b8 0,transparent 52%),#fbf4f1;background-attachment:fixed}
+main{max-width:560px;margin:0 auto;padding:1rem 1rem 4rem}
+h1{font-size:1.7rem;margin:.6rem 0 1rem}h2{font-size:1.15rem;margin:1.2rem 0 .4rem}
+.card{background:var(--card);border-radius:22px;padding:1rem 1.1rem;margin-bottom:1rem;box-shadow:var(--sh)}
+.head{display:flex;align-items:center;gap:.7rem}.head b{font-size:1.3rem;flex:1}
+.pill{border-radius:99px;padding:.25rem .8rem;font-size:.9rem;font-weight:700;color:#fff;background:var(--ok)}
+.pill.warn{background:var(--warn)}.pill.bad{background:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.8rem 0}
+.k{background:#faf5ef;border-radius:14px;padding:.55rem .7rem}.k small{display:block;color:var(--mute);font-size:.78rem}.k b{font-size:1.05rem}
+button{font:inherit;border:0;border-radius:99px;padding:.6rem 1.1rem;background:var(--btn);color:#fff;font-weight:700;cursor:pointer}
+button.l{background:#f3ece4;color:var(--text)}button.r{background:#fbe4e1;color:var(--bad)}
+input,textarea{width:100%;font:inherit;padding:.65rem .8rem;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text)}
+textarea{height:4.2rem}label{display:block;font-size:.85rem;color:var(--mute);margin:.6rem 0 .2rem}
+.row{display:flex;gap:.5rem;align-items:center;margin:.3rem 0}.row input[type=time]{width:7rem}.row span{flex:1}
+.hint{color:var(--mute);font-size:.85rem}.err{color:var(--bad);font-size:.9rem}
+</style></head><body><main>
+<h1>Panel familia</h1>
+<div id="list"></div>
+<div class="card"><b>Añadir un móvil</b>
+<label>Nombre</label><input id="nn" placeholder="Pepa">
+<label>Código del móvil (sale en Familia → ajustes, en el móvil)</label><input id="nc" placeholder="ABCD-EFGH-JKMN" autocapitalize="characters">
+<p class="err" id="ne"></p><button id="add">Añadir</button></div>
+<p class="hint">Se actualiza solo cada 30 s. Los cambios llegan al móvil en 1-2 minutos.</p>
+</main>
+<script>
+const SB={url:"https://dkqcqpbipjqowzcmblft.supabase.co",key:"sb_publishable_xM1083g-Yu-0lsf444Cx2w_k9ksyqtD"};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APPS={'com.whatsapp':'WhatsApp','www.ingdirect.nativeframe':'Banco ING','com.vitastudio.mahjong':'Mahjong','com.king.candycrushsaga':'Candy Crush','com.easybrain.sudoku.android':'Sudoku','com.miui.gallery':'Fotos','com.sec.android.gallery3d':'Fotos','com.android.camera':'Cámara','com.sec.android.app.camera':'Cámara','com.google.android.youtube':'YouTube'};
+let devs=JSON.parse(localStorage.getItem('abu.panel')||'[]'),data={},open=null;
+const save=()=>localStorage.setItem('abu.panel',JSON.stringify(devs));
+async function rpc(fn,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
+const ago=ms=>{const m=Math.round(ms/60000);return m<1?'ahora mismo':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
+async function refresh(){for(const d of devs){try{data[d.id]=await rpc('abu_get',{p_id:d.id})||{missing:1}}catch(e){data[d.id]={error:e.message}}}draw()}
+function card(d){const x=data[d.id]||{};let st='',body='';
+ if(x.error)body=`<p class="err">No se pudo leer: ${esc(x.error)}${/404|PGRST202/.test(x.error)?'<br>Falta ejecutar supabase.sql en Supabase.':''}</p>`;
+ else if(x.missing||!x.visto)body='<p class="hint">Todavía no ha dado señal. Abre la app en el móvil con internet.</p>';
+ else{const e=x.estado||{},age=Date.now()-new Date(x.visto),low=e.bat<=20&&!e.cargando;
+  st=age>3600e3?['bad','Sin señal '+ago(age)]:age>20*60e3?['warn','Sin señal '+ago(age)]:low?['warn','Batería baja']:['','Todo bien'];
+  const wf=e.wifi==null?'—':e.wifi<0?'Sin wifi':['','Débil','Floja','Buena','Muy buena'][e.wifi];
+  body=`<div class="grid"><div class="k"><small>Última señal</small><b>${ago(age)}</b></div><div class="k"><small>Batería</small><b>${e.bat}%${e.cargando?' · cargando':''}</b></div>
+  <div class="k"><small>Wifi</small><b>${wf}</b></div><div class="k"><small>Volumen</small><b>${e.vol??'—'}%</b></div>
+  <div class="k" style="grid-column:span 2"><small>Última app abierta</small><b>${e.app?esc(APPS[e.app]||e.app)+' · '+ago(Date.now()-e.appTs):'—'}</b></div></div><p class="hint">${esc(e.modelo||'')}</p>`}
+ return `<div class="card"><div class="head"><b>${esc(d.name)}</b>${st?`<span class="pill ${st[0]}">${st[1]}</span>`:''}</div>${body}
+ <button class="l" data-a="edit" data-id="${d.id}">${open==d.id?'Cerrar ajustes':'Ajustes'}</button> <button class="r" data-a="del" data-id="${d.id}">Quitar</button>${open==d.id?editor(d):''}</div>`}
+function editor(d){const c=(data[d.id]||{}).cfg||{},rem=c.rem||[{h:'09:00',t:'Tomar la pastilla del desayuno'},{h:'14:00',t:'Comer'},{h:'21:00',t:'Tomar la pastilla de la noche'}];
+ return `<div id="ed"><label>Nombre que ve en pantalla</label><input id="f-name" value="${esc(c.name??d.name)}">
+ <label>Enlaces permitidos (dominios, separados por comas)</label><input id="f-links" value="${esc(c.links??'youtube.com, youtu.be')}">
+ <label>Avisos a ocultar (palabras)</label><textarea id="f-filter">${esc(c.filter??'oferta, promo, descuento, sorteo, gana')}</textarea>
+ <label>Volumen mínimo: <span id="vv">${c.minVol??70}</span>%</label><input id="f-vol" type="range" min="30" max="100" value="${c.minVol??70}" oninput="vv.textContent=this.value">
+ <label>Recordatorios</label><div id="rems">${rem.map(r=>`<div class="row"><input type="time" value="${esc(r.h)}"><input value="${esc(r.t)}"><button class="r" data-a="rx">✕</button></div>`).join('')}</div>
+ <button class="l" data-a="radd">+ Recordatorio</button><br><br><button data-a="send" data-id="${d.id}">Enviar al móvil</button> <span class="hint" id="sm"></span></div>`}
+function draw(){$('#list').innerHTML=devs.map(card).join('')||'<p class="hint">Aún no hay ningún móvil. Añade el primero abajo.</p>'}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(b.id=='add'){const id=$('#nc').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),n=$('#nn').value.trim();
+  if(id.length!=12||!n){$('#ne').textContent='Pon un nombre y el código de 12 caracteres.';return}
+  if(devs.some(d=>d.id==id)){$('#ne').textContent='Ese móvil ya está.';return}
+  devs.push({id,name:n});save();$('#nn').value=$('#nc').value='';$('#ne').textContent='';refresh()}
+ else if(a=='edit'){open=open==id?null:id;draw()}
+ else if(a=='del'){if(confirm('¿Quitar este móvil del panel? (no borra nada del móvil)')){devs=devs.filter(d=>d.id!=id);save();draw()}}
+ else if(a=='rx'){b.parentElement.remove()}
+ else if(a=='radd'){$('#rems').insertAdjacentHTML('beforeend','<div class="row"><input type="time" value="12:00"><input value=""><button class="r" data-a="rx">✕</button></div>')}
+ else if(a=='send'){const rem=[...document.querySelectorAll('#rems .row')].map(r=>({h:r.children[0].value,t:r.children[1].value.trim()})).filter(r=>r.h&&r.t);
+  const cfg={name:$('#f-name').value.trim()||'Abuela',links:$('#f-links').value.trim(),filter:$('#f-filter').value.trim(),minVol:+$('#f-vol').value,rem};
+  try{await rpc('abu_set',{p_id:id,p_cfg:cfg});$('#sm').textContent='Enviado. Llegará al móvil en 1-2 minutos.';data[id]={...data[id],cfg}}catch(e){$('#sm').textContent='Error: '+e.message}}});
+draw();refresh();setInterval(()=>{if(!open)refresh()},30000);
+</script></body></html>
