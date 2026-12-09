@@ -2,6 +2,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf4f1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Panel familia</title>
 <style>
 :root{--text:#43342b;--mute:#8d7b6e;--card:#fff;--line:#efe6dc;--btn:#8a6a56;--ok:#3f9a5b;--warn:#e0902a;--bad:#c0392b;--sh:0 1px 2px rgba(90,64,44,.05),0 8px 24px rgba(90,64,44,.08)}
@@ -24,6 +26,7 @@ textarea{height:4.2rem}label{display:block;font-size:.85rem;color:var(--mute);ma
 .hint{color:var(--mute);font-size:.85rem}.err{color:var(--bad);font-size:.9rem}
 </style></head><body><main>
 <h1>Panel familia</h1>
+<div id="sum"></div>
 <div id="list"></div>
 <div class="card"><b>Añadir un móvil</b>
 <label>Nombre</label><input id="nn" placeholder="Pepa">
@@ -59,7 +62,11 @@ function editor(d){const c=(data[d.id]||{}).cfg||{},rem=c.rem||[{h:'09:00',t:'To
  <label>Volumen mínimo: <span id="vv">${c.minVol??70}</span>%</label><input id="f-vol" type="range" min="30" max="100" value="${c.minVol??70}" oninput="vv.textContent=this.value">
  <label>Recordatorios</label><div id="rems">${rem.map(r=>`<div class="row"><input type="time" value="${esc(r.h)}"><input value="${esc(r.t)}"><button class="r" data-a="rx">✕</button></div>`).join('')}</div>
  <button class="l" data-a="radd">+ Recordatorio</button><br><br><button data-a="send" data-id="${d.id}">Enviar al móvil</button> <span class="hint" id="sm"></span></div>`}
-function draw(){$('#list').innerHTML=devs.map(card).join('')||'<p class="hint">Aún no hay ningún móvil. Añade el primero abajo.</p>'}
+function sumar(){const n=devs.length;if(!n){$('#sum').innerHTML='';return}let bad=0,warn=0;
+ for(const d of devs){const x=data[d.id]||{},e=x.estado;if(!x.visto){warn++;continue}const age=Date.now()-new Date(x.visto);if(age>3600e3)bad++;else if(age>20*60e3||(e.bat<=20&&!e.cargando))warn++}
+ const m=bad?['bad',`${bad} sin señal`]:warn?['warn',`${warn} requiere${warn>1?'n':''} atención`]:['',`Todo en orden · ${n} móvil${n>1?'es':''}`];
+ $('#sum').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:.7rem"><span class="pill ${m[0]}">●</span><b>${m[1]}</b></div>`}
+function draw(){sumar();$('#list').innerHTML=devs.map(card).join('')||'<p class="hint">Aún no hay ningún móvil. Añade el primero abajo.</p>'}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
  if(b.id=='add'){const id=$('#nc').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),n=$('#nn').value.trim();
   if(id.length!=12||!n){$('#ne').textContent='Pon un nombre y el código de 12 caracteres.';return}
@@ -72,5 +79,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(a=='send'){const rem=[...document.querySelectorAll('#rems .row')].map(r=>({h:r.children[0].value,t:r.children[1].value.trim()})).filter(r=>r.h&&r.t);
   const cfg={name:$('#f-name').value.trim()||'Abuela',links:$('#f-links').value.trim(),filter:$('#f-filter').value.trim(),minVol:+$('#f-vol').value,rem};
   try{await rpc('abu_set',{p_id:id,p_cfg:cfg});$('#sm').textContent='Enviado. Llegará al móvil en 1-2 minutos.';data[id]={...data[id],cfg}}catch(e){$('#sm').textContent='Error: '+e.message}}});
+if(location.hash.startsWith('#add=')){for(const p of decodeURIComponent(location.hash.slice(5)).split(';')){const[n,c]=p.split(':');const id=(c||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(n&&id.length==12&&!devs.some(d=>d.id==id))devs.push({id,name:n})}save();history.replaceState(null,'',location.pathname)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 draw();refresh();setInterval(()=>{if(!open)refresh()},30000);
 </script></body></html>
