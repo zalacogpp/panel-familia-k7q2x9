@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://world.openfoodfacts.org https://nominatim.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://zalacogpp.github.io; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://world.openfoodfacts.org https://nominatim.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=0.92,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#e7f7f9">
@@ -2132,7 +2132,7 @@ const MAS=[
 // ===== Versión y novedades =====
 // La variante (variants/<nombre>/variant.js) define antes de este código: VAR (ajustes), PLAN, DESAYUNOS, CAFE, MERIENDAS, POSTRES, WORK,
 // CHANGES, RECETAS, FOTOS, MENU_REC, PRIOR, DEFSCH y, si quiere, FOODS_EXTRA, ASKS_EXTRA, CLAVES.
-const VERSION=VAR.version,APP=VAR.app,IMGB=VAR.imgBase!==undefined?VAR.imgBase:"img/";   // carpeta de las fotos de recetas (AmiDi las sirve desde la raíz)
+const VERSION=VAR.version,APP=VAR.app,IMGB=VAR.imgBase!==undefined?VAR.imgBase:"https://zalacogpp.github.io/gondi-r7k2x9/img/";   // carpeta de las fotos de recetas (AmiDi las sirve desde la raíz)
 try{const _p=localStorage.getItem("lufit.prof");if(_p)VAR.storage=(VAR.storage||"lufit.v1")+"."+_p}catch(e){}   // modo familia: cada persona del móvil guarda aparte
 const PLAT_IOS=VAR.platform==="ios",PLAT_AND=VAR.platform==="android";
 const GYM=VAR.gym||{};
