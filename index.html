@@ -247,8 +247,8 @@ function sheet(h){$('#pn').innerHTML=h;$('#sheet').classList.add('on')}
 function pick(){const have=new Set(draft.apps.map(a=>a.id)),fresh=!$('#sheet').classList.contains('on');
  sheet(`<h2>Añadir aplicaciones</h2>${CAT.map((c,ix)=>`<button class="prow${have.has(c.id)?' on':''}" data-a="padd" data-id="${c.id}" style="--r:${ix};--p:${c.c==='#2a2a2e'?'#6e6e76':c.c}"><span class="ic">${svg(c.i)}</span><span><b>${c.t}${c.r?'<em>★ Recomendada</em>':''}</b>${c.n?`<small>${c.n}</small>`:''}</span><span class="go">${have.has(c.id)?'✓ Añadida':'Añadir'}</span></button>`).join('')}
  <h3 style="margin-top:1.2rem">Otra app del móvil</h3><label>Nombre</label><input id="c-t" placeholder="Radio"><label>Paquete (ej. com.empresa.app)</label><input id="c-p" placeholder="com.empresa.app" autocapitalize="none"><p class="err" id="c-e"></p><button class="btn" data-a="pcus">Añadir</button><button class="btn" style="background:#38383d;color:#fff;margin-top:.5rem" data-a="sclose">Listo</button>`);$('#pn').classList.toggle('fresh',fresh)}
-function newdev(){sheet(`<h2>Añadir dispositivo</h2><label>Nombre</label><input id="nn" placeholder="Pepa"><label>Código del móvil (sale en Familia → Ajustes → Panel)</label><input id="nc" placeholder="ABCD-EFGH-JKMN" autocapitalize="characters"><p class="err" id="ne"></p><button class="btn" data-a="nadd">Añadir</button>`)}
-const VER='0.4 · 24-12-2026';
+function newdev(){sheet(`<h2>Añadir dispositivo</h2><label>Nombre</label><input id="nn" placeholder="Pepa"><label>Código del móvil (sale en Control parental, en «¿Qué modo?»)</label><input id="nc" placeholder="ABCD-EFGH-JKMN" autocapitalize="characters"><p class="err" id="ne"></p><button class="btn" data-a="nadd">Añadir</button>`)}
+const VER='0.5 · 24-12-2026';
 const STY=[['classic','Clásico'],['ascii','ASCII'],['swiss','Swiss noir'],['aswiss','ASCII Swiss']];
 let P={st:'swiss',...JSON.parse(localStorage.getItem('abu.pref')||'{}')};
 function look(){const h=document.documentElement;h.dataset.st=P.st;h.toggleAttribute('data-big',!!P.big);h.toggleAttribute('data-still',!!P.still);localStorage.setItem('abu.pref',JSON.stringify(P));
